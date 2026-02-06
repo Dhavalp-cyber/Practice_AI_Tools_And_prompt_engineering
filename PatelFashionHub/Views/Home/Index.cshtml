@@ -1,0 +1,144 @@
+﻿@model PatelFashionHub.Models.ViewModels.HomeViewModel
+@{
+    ViewData["Title"] = "Home - Patel Fashion Hub";
+}
+
+<!-- Hero Carousel -->
+<section class="hero-carousel">
+    <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+        </div>
+        
+        <div class="carousel-inner">
+            <div class="carousel-item active" style="background-image: url('https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=1920&q=80');">
+                <div class="container">
+                    <div class="carousel-caption">
+                        <h1>Summer Fashion Sale</h1>
+                        <p>Up to 50% off on trending styles</p>
+                        <a href="/Category/Index?slug=women" class="btn btn-primary-custom">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1920&q=80');">
+                <div class="container">
+                    <div class="carousel-caption">
+                        <h1>New Arrivals</h1>
+                        <p>Discover the latest fashion trends</p>
+                        <a href="/Category/Index?slug=women" class="btn btn-primary-custom">Explore Collection</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1445384763658-0400939829cd?w=1920&q=80');">
+                <div class="container">
+                    <div class="carousel-caption">
+                        <h1>Active Lifestyle</h1>
+                        <p>Premium sportswear for your fitness journey</p>
+                        <a href="/Category/Index?slug=sports" class="btn btn-primary-custom">Get Active</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</section>
+
+<!-- Category Showcase -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title">Shop by Category</h2>
+        <p class="section-subtitle">Explore our curated collections</p>
+        
+        <div class="row g-4">
+            @foreach (var category in Model.Categories)
+            {
+                <div class="col-lg-3 col-md-6">
+                    <a href="/Category/Index?slug=@category.Slug" class="category-card">
+                        <img src="@category.ImageUrl" alt="@category.Name" />
+                        <div class="category-card-content">
+                            <h3>@category.Name</h3>
+                            <p>@category.Description</p>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Trending Products -->
+<section class="py-5" style="background: var(--light-gray);">
+    <div class="container">
+        <h2 class="section-title">Trending Now</h2>
+        <p class="section-subtitle">Most popular products this week</p>
+        
+        <div class="row g-4">
+            @foreach (var product in Model.TrendingProducts)
+            {
+                <div class="col-lg-3 col-md-6">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Promotional Banner -->
+<section class="container my-5">
+    <div class="promo-banner">
+        <div class="row align-items-center">
+            <div class="col-lg-8 promo-content">
+                <h2>Exclusive Member Benefits</h2>
+                <p>Join our fashion club and get access to exclusive deals, early access to new collections, and special birthday offers!</p>
+                <button class="btn btn-primary-custom">Join Now</button>
+            </div>
+            <div class="col-lg-4 text-center">
+                <i class="bi bi-gift" style="font-size: 8rem; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Collections -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title">Featured Collections</h2>
+        <p class="section-subtitle">Hand-picked styles just for you</p>
+        
+        <div class="row g-4">
+            @foreach (var product in Model.FeaturedProducts)
+            {
+                <div class="col-lg-3 col-md-6">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="/Category/Index?slug=women" class="btn btn-primary-custom">View All Products</a>
+        </div>
+    </div>
+</section>
+
+<!-- Newsletter Section -->
+<section class="newsletter-section">
+    <div class="container">
+        <h2 class="section-title">Stay Updated</h2>
+        <p class="section-subtitle">Subscribe to our newsletter for exclusive offers and fashion updates</p>
+        
+        <form class="newsletter-form">
+            <input type="email" class="newsletter-input" placeholder="Enter your email address" required>
+            <button type="submit" class="btn-subscribe">Subscribe</button>
+        </form>
+    </div>
+</section>

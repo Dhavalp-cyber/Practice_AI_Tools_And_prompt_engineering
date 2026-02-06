@@ -1,0 +1,191 @@
+@model PatelFashionHub.Models.ViewModels.ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+}
+
+<section class="py-4" style="background: var(--light-gray);">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item"><a href="/Category/Index?slug=@Model.Product.CategorySlug">@Model.Product.CategoryName</a></li>
+                <li class="breadcrumb-item active">@Model.Product.Name</li>
+            </ol>
+        </nav>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Left - Image Gallery -->
+            <div class="col-lg-6">
+                <div class="product-gallery">
+                    <img src="@Model.Product.ImageUrl" alt="@Model.Product.Name" class="main-image" id="mainImage" />
+                    
+                    @if (Model.Product.AdditionalImages.Any())
+                    {
+                        <div class="thumbnail-gallery">
+                            <img src="@Model.Product.ImageUrl" alt="Thumbnail" class="thumbnail active" onclick="changeMainImage('@Model.Product.ImageUrl')" />
+                            @foreach (var img in Model.Product.AdditionalImages)
+                            {
+                                <img src="@img" alt="Thumbnail" class="thumbnail" onclick="changeMainImage('@img')" />
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+            
+            <!-- Right - Product Info -->
+            <div class="col-lg-6">
+                <div class="product-details-info">
+                    <h1>@Model.Product.Name</h1>
+                    
+                    <div class="product-meta">
+                        <div class="product-rating">
+                            @for (int i = 0; i < (int)Model.Product.Rating; i++)
+                            {
+                                <i class="bi bi-star-fill"></i>
+                            }
+                            @if (Model.Product.Rating % 1 >= 0.5)
+                            {
+                                <i class="bi bi-star-half"></i>
+                            }
+                            <span>@Model.Product.Rating (@Model.Product.ReviewCount reviews)</span>
+                        </div>
+                        
+                        @if (Model.Product.IsNew)
+                        {
+                            <span class="badge bg-success">NEW</span>
+                        }
+                    </div>
+                    
+                    <div class="product-price mb-4">
+                        @if (Model.Product.DiscountPrice.HasValue)
+                        {
+                            <h2 class="price-discount">₹@Model.Product.DiscountPrice.Value</h2>
+                            <span class="price-original" style="font-size: 1.5rem;">₹@Model.Product.Price</span>
+                            <span class="badge bg-danger ms-2">@(((Model.Product.Price - Model.Product.DiscountPrice.Value) / Model.Product.Price * 100).ToString("0"))% OFF</span>
+                        }
+                        else
+                        {
+                            <h2>₹@Model.Product.Price</h2>
+                        }
+                    </div>
+                    
+                    <p class="mb-4">@Model.Product.Description</p>
+                    
+                    <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                        <input type="hidden" name="productId" value="@Model.Product.Id" />
+                        
+                        <!-- Size Selection -->
+                        @if (Model.Product.Sizes.Any())
+                        {
+                            <div class="size-selector">
+                                <h4>Select Size:</h4>
+                                @foreach (var size in Model.Product.Sizes)
+                                {
+                                    <label class="size-option">
+                                        <input type="radio" name="size" value="@size" required style="display: none;" />
+                                        <span onclick="selectOption(this, 'size-option')">@size</span>
+                                    </label>
+                                }
+                            </div>
+                        }
+                        
+                        <!-- Color Selection -->
+                        @if (Model.Product.Colors.Any())
+                        {
+                            <div class="color-selector">
+                                <h4>Select Color:</h4>
+                                @foreach (var color in Model.Product.Colors)
+                                {
+                                    <label class="color-option">
+                                        <input type="radio" name="color" value="@color" required style="display: none;" />
+                                        <span onclick="selectOption(this, 'color-option')">@color</span>
+                                    </label>
+                                }
+                            </div>
+                        }
+                        
+                        <!-- Quantity -->
+                        <div class="quantity-selector">
+                            <h4>Quantity:</h4>
+                            <div class="quantity-controls">
+                                <button type="button" class="quantity-btn" onclick="decrementQuantity('quantity')">−</button>
+                                <input type="number" id="quantity" name="quantity" value="1" min="1" class="quantity-input" />
+                                <button type="button" class="quantity-btn" onclick="incrementQuantity('quantity')">+</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="mt-4">
+                            <button type="submit" class="btn-add-to-cart">
+                                <i class="bi bi-bag-plus me-2"></i>Add to Cart
+                            </button>
+                            <button type="button" class="btn-buy-now">
+                                <i class="bi bi-lightning-fill me-2"></i>Buy Now
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Product Details Tabs -->
+                    <div class="mt-5">
+                        <ul class="nav nav-tabs" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-bs-toggle="tab" href="#description">Description</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#specifications">Specifications</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#reviews">Reviews (@Model.Product.ReviewCount)</a>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content p-4 bg-light">
+                            <div id="description" class="tab-pane fade show active">
+                                <p>@Model.Product.DetailedDescription</p>
+                            </div>
+                            <div id="specifications" class="tab-pane fade">
+                                <table class="table">
+                                    <tr>
+                                        <td><strong>Brand:</strong></td>
+                                        <td>@Model.Product.Brand</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Available Sizes:</strong></td>
+                                        <td>@string.Join(", ", Model.Product.Sizes)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Available Colors:</strong></td>
+                                        <td>@string.Join(", ", Model.Product.Colors)</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div id="reviews" class="tab-pane fade">
+                                <p>Customer reviews will be displayed here.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Related Products -->
+        @if (Model.RelatedProducts.Any())
+        {
+            <section class="mt-5 pt-5">
+                <h2 class="section-title">You May Also Like</h2>
+                <div class="row g-4 mt-3">
+                    @foreach (var product in Model.RelatedProducts)
+                    {
+                        <div class="col-lg-3 col-md-6">
+                            <partial name="_ProductCard" model="product" />
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</section>

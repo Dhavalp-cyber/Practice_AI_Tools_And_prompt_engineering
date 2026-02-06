@@ -1,0 +1,59 @@
+@model PatelFashionHub.Models.Product
+
+<div class="product-card">
+    <div class="product-image-wrapper">
+        <img src="@Model.ImageUrl" alt="@Model.Name" />
+        
+        @if (Model.IsNew)
+        {
+            <span class="product-badge badge-new">NEW</span>
+        }
+        else if (Model.DiscountPrice.HasValue)
+        {
+            <span class="product-badge badge-sale">SALE</span>
+        }
+        
+        <button class="wishlist-btn" onclick="toggleWishlist(this)" title="Add to Wishlist">
+            <i class="bi bi-heart"></i>
+        </button>
+        
+        <div class="quick-actions">
+            <a href="/Product/Details/@Model.Id" class="btn-quick-view">View Details</a>
+            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="quantity" value="1" />
+                <button type="submit" class="btn-add-cart">Add to Cart</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="product-info">
+        <a href="/Product/Details/@Model.Id">
+            <h3 class="product-title">@Model.Name</h3>
+        </a>
+        
+        <div class="product-rating">
+            @for (int i = 0; i < (int)Model.Rating; i++)
+            {
+                <i class="bi bi-star-fill"></i>
+            }
+            @if (Model.Rating % 1 >= 0.5)
+            {
+                <i class="bi bi-star-half"></i>
+            }
+            <span class="ms-2">(@Model.ReviewCount)</span>
+        </div>
+        
+        <div class="product-price">
+            @if (Model.DiscountPrice.HasValue)
+            {
+                <span class="price-discount">₹@Model.DiscountPrice.Value</span>
+                <span class="price-original">₹@Model.Price</span>
+            }
+            else
+            {
+                <span>₹@Model.Price</span>
+            }
+        </div>
+    </div>
+</div>

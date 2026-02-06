@@ -1,0 +1,159 @@
+@model PatelFashionHub.Models.ViewModels.CategoryViewModel
+@{
+    ViewData["Title"] = Model.CategoryName;
+}
+
+<section class="py-4" style="background: var(--light-gray);">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active">@Model.CategoryName</li>
+            </ol>
+        </nav>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Left Sidebar - Filters -->
+            <div class="col-lg-3">
+                <div class="filter-sidebar">
+                    <h3 class="filter-title">Filters</h3>
+                    
+                    <form method="get">
+                        <input type="hidden" name="slug" value="@Model.CategorySlug" />
+                        
+                        <!-- Price Range Filter -->
+                        <div class="filter-group">
+                            <h4 class="filter-title">Price Range</h4>
+                            <div class="price-range-inputs">
+                                <input type="number" name="minPrice" class="price-input" placeholder="Min" value="@Model.MinPrice" />
+                                <input type="number" name="maxPrice" class="price-input" placeholder="Max" value="@Model.MaxPrice" />
+                            </div>
+                        </div>
+                        
+                        <!-- Size Filter -->
+                        @if (Model.AvailableSizes.Any())
+                        {
+                            <div class="filter-group">
+                                <h4 class="filter-title">Size</h4>
+                                @foreach (var size in Model.AvailableSizes)
+                                {
+                                    <div class="filter-option">
+                                        <input type="checkbox" name="sizes" value="@size" id="size-@size" 
+                                               @(Model.SelectedSizes.Contains(size) ? "checked" : "") />
+                                        <label for="size-@size">@size</label>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        
+                        <!-- Color Filter -->
+                        @if (Model.AvailableColors.Any())
+                        {
+                            <div class="filter-group">
+                                <h4 class="filter-title">Color</h4>
+                                @foreach (var color in Model.AvailableColors)
+                                {
+                                    <div class="filter-option">
+                                        <input type="checkbox" name="colors" value="@color" id="color-@color" 
+                                               @(Model.SelectedColors.Contains(color) ? "checked" : "") />
+                                        <label for="color-@color">@color</label>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        
+                        <!-- Brand Filter -->
+                        @if (Model.AvailableBrands.Any())
+                        {
+                            <div class="filter-group">
+                                <h4 class="filter-title">Brand</h4>
+                                @foreach (var brand in Model.AvailableBrands)
+                                {
+                                    <div class="filter-option">
+                                        <input type="checkbox" name="brands" value="@brand" id="brand-@brand" 
+                                               @(Model.SelectedBrands.Contains(brand) ? "checked" : "") />
+                                        <label for="brand-@brand">@brand</label>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        
+                        <button type="submit" class="btn-apply-filters">Apply Filters</button>
+                        <a href="/Category/Index?slug=@Model.CategorySlug" class="btn-clear-filters">Clear All</a>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Right Side - Products -->
+            <div class="col-lg-9">
+                <!-- Header with count and sorting -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
+                    <h2 style="font-size: clamp(1.5rem, 4vw, 2rem); margin-bottom: 0;">@Model.CategoryName <span style="font-weight: 400; color: var(--dark-gray); font-size: 0.9em;">(@Model.TotalProducts products)</span></h2>
+                    
+                    <div class="d-flex align-items-center gap-2 w-100 w-md-auto">
+                        <label style="white-space: nowrap; margin-bottom: 0;">Sort by:</label>
+                        <select class="sort-dropdown flex-grow-1 flex-md-grow-0" onchange="location.href='?slug=@Model.CategorySlug&sortBy=' + this.value">
+                            <option value="newest" selected="@(Model.SortBy == "newest")">Newest</option>
+                            <option value="price-low" selected="@(Model.SortBy == "price-low")">Price: Low to High</option>
+                            <option value="price-high" selected="@(Model.SortBy == "price-high")">Price: High to Low</option>
+                            <option value="popular" selected="@(Model.SortBy == "popular")">Most Popular</option>
+                            <option value="rating" selected="@(Model.SortBy == "rating")">Highest Rated</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Product Grid -->
+                @if (Model.Products.Any())
+                {
+                    <div class="product-grid">
+                        @foreach (var product in Model.Products)
+                        {
+                            <partial name="_ProductCard" model="product" />
+                        }
+                    </div>
+                    
+                    <!-- Pagination -->
+                    @if (Model.TotalPages > 1)
+                    {
+                        <nav class="mt-5">
+                            <ul class="pagination">
+                                @if (Model.CurrentPage > 1)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" href="?slug=@Model.CategorySlug&page=@(Model.CurrentPage - 1)&sortBy=@Model.SortBy">Previous</a>
+                                    </li>
+                                }
+                                
+                                @for (int i = 1; i <= Model.TotalPages; i++)
+                                {
+                                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                        <a class="page-link" href="?slug=@Model.CategorySlug&page=@i&sortBy=@Model.SortBy">@i</a>
+                                    </li>
+                                }
+                                
+                                @if (Model.CurrentPage < Model.TotalPages)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" href="?slug=@Model.CategorySlug&page=@(Model.CurrentPage + 1)&sortBy=@Model.SortBy">Next</a>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox" style="font-size: 5rem; color: var(--dark-gray);"></i>
+                        <h3>No products found</h3>
+                        <p>Try adjusting your filters</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
